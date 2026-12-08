@@ -30,17 +30,22 @@ export async function getThisThursday(memberId: string, isOrganizer: boolean, no
           orderBy: { updatedAt: "asc" },
           include: { member: { select: { id: true, name: true } } },
         },
-        orders: { select: { memberId: true, status: true } },
+        orders: { select: { memberId: true, guestName: true, status: true } },
       },
     }),
     rsvpSettings(),
   ]);
   if (!event) return null;
 
-  const yes = event.rsvps.filter((r) => r.answer === "YES");
-  const no = event.rsvps.filter((r) => r.answer === "NO");
+  const memberRsvps = event.rsvps.flatMap((r) => (r.member ? [{ ...r, member: r.member }] : []));
+  const yes = memberRsvps.filter((r) => r.answer === "YES");
+  const no = memberRsvps.filter((r) => r.answer === "NO");
+  // Guests the organizer wrote in (open-questions #58); always a Yes.
+  const guests = event.rsvps.flatMap((r) =>
+    !r.memberId && r.guestName && r.answer === "YES" ? [{ id: r.id, name: r.guestName }] : [],
+  );
   const count = headcount(
-    yes.map((r) => r.memberId),
+    event.rsvps.filter((r) => r.answer === "YES"),
     event.orders,
   );
   const deadline = rsvpDeadlineFor(event, settings);
@@ -62,6 +67,7 @@ export async function getThisThursday(memberId: string, isOrganizer: boolean, no
     myAnswer: event.rsvps.find((r) => r.memberId === memberId)?.answer ?? null,
     yesNames: yes.map((r) => r.member.name),
     noNames: no.map((r) => r.member.name),
+    guests,
     headcount: count,
     deadlineText: deadlineLabel(settings),
     deadlineTextShort: deadlineLabel(settings, ""),

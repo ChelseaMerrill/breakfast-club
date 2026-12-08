@@ -106,14 +106,17 @@ model SponsorshipMember {
 }
 
 model Rsvp {
-  id        String         @id @default(cuid())
-  eventId   String
-  event     BreakfastEvent @relation(fields: [eventId], references: [id])
-  memberId  String
-  member    Member         @relation(fields: [memberId], references: [id])
-  answer    RsvpAnswer
-  updatedAt DateTime       @updatedAt
-  @@unique([eventId, memberId])
+  id          String         @id @default(cuid())
+  eventId     String
+  event       BreakfastEvent @relation(fields: [eventId], references: [id])
+  memberId    String?        // null for a guest the organizer wrote in (open-questions #58)
+  member      Member?        @relation("RsvpFor", fields: [memberId], references: [id])
+  guestName   String?        // required when memberId is null; always YES
+  enteredById String?        // organizer who wrote in a guest
+  enteredBy   Member?        @relation("RsvpEnteredBy", fields: [enteredById], references: [id])
+  answer      RsvpAnswer
+  updatedAt   DateTime       @updatedAt
+  @@unique([eventId, memberId]) // guests (null memberId) unrestricted
 }
 
 model Order {

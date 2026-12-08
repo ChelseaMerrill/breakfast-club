@@ -23,10 +23,12 @@ test.beforeAll(() => {
     throw new Error("This Thursday must not be skipped or cancelled.");
   }
   dbTask("clear-rsvps", event.id, ...TESTERS);
+  dbTask("clear-guest-rsvps", event.id);
 });
 
 test.afterAll(() => {
   dbTask("clear-rsvps", event.id, ...TESTERS);
+  dbTask("clear-guest-rsvps", event.id);
   dbTask(
     "set-event",
     event.id,
@@ -105,4 +107,38 @@ test("a skipped Thursday shows a banner instead of RSVP buttons", async ({ page 
   await expect(card(page)).toContainText("Next breakfast is");
   await expect(card(page).getByRole("button", { name: "I'm in" })).toHaveCount(0);
   dbTask("set-event", event.id, JSON.stringify({ status: event.status, skipReason: null }));
+});
+
+test("the organizer writes in a visitor after the deadline; everyone sees them counted", async ({
+  browser,
+}) => {
+  dbTask("set-event", event.id, JSON.stringify({ rsvpDeadline: inPast() }));
+  const chelsea = await browser.newPage();
+  const jordan = await browser.newPage();
+  await signInAs(chelsea, "Chelsea Merrill");
+  await signInAs(jordan, "Jordan Reyes");
+
+  // Members don't get the guest form.
+  await jordan.goto("/");
+  await expect(card(jordan).getByLabel("Guest name")).toHaveCount(0);
+  const before = await headcount(jordan);
+
+  await chelsea.goto("/");
+  await card(chelsea).getByLabel("Guest name").fill("E2E Client – Acme");
+  await card(chelsea).getByRole("button", { name: "+ Add guest" }).click();
+  await expect(card(chelsea)).toContainText("E2E Client – Acme (guest)");
+  await expect.poll(() => headcount(chelsea)).toBe(before + 1);
+
+  // The same name twice is refused.
+  await card(chelsea).getByLabel("Guest name").fill("e2e client – acme");
+  await card(chelsea).getByRole("button", { name: "+ Add guest" }).click();
+  await expect(card(chelsea).getByRole("alert")).toContainText("already on the list");
+
+  await jordan.reload();
+  await expect(card(jordan)).toContainText(/In:.*E2E Client – Acme \(guest\)/);
+  expect(await headcount(jordan)).toBe(before + 1);
+
+  await card(chelsea).getByRole("button", { name: "Remove E2E Client – Acme" }).click();
+  await expect(card(chelsea)).not.toContainText("E2E Client – Acme");
+  await expect.poll(() => headcount(chelsea)).toBe(before);
 });

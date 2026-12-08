@@ -84,6 +84,9 @@ describe("canRsvp", () => {
   });
 });
 
+const members = (...ids: string[]) => ids.map((memberId) => ({ memberId, guestName: null }));
+const guest = (guestName: string) => ({ memberId: null, guestName });
+
 describe("headcount", () => {
   it("is Yes RSVPs plus walk-ins and guests", () => {
     const orders = [
@@ -92,7 +95,21 @@ describe("headcount", () => {
       { memberId: null, status: "READY" as const }, // guest
       { memberId: "sam", status: "CANCELLED" as const }, // cancelled: ignored
     ];
-    expect(headcount(["priya", "jane", "alex"], orders)).toEqual({ yes: 3, walkIns: 2, total: 5 });
+    expect(headcount(members("priya", "jane", "alex"), orders)).toEqual({
+      yes: 3,
+      walkIns: 2,
+      total: 5,
+    });
+  });
+
+  it("counts written-in guests as Yes, and their order isn't a second person", () => {
+    const rsvps = [...members("priya"), guest("Client – Acme"), guest("Pat (visitor)")];
+    const orders = [
+      { memberId: null, guestName: "client – acme ", status: "PLACED" as const }, // RSVP'd guest
+      { memberId: null, guestName: "Client – Acme", status: "READY" as const }, // a 2nd Acme person
+      { memberId: null, guestName: "Surprise Sam", status: "COOKING" as const }, // unexpected
+    ];
+    expect(headcount(rsvps, orders)).toEqual({ yes: 3, walkIns: 2, total: 5 });
   });
 
   it("is zero with nobody", () => {
