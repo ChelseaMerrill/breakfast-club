@@ -16,8 +16,8 @@ Use these names in code, UI copy, and conversation. Don't introduce synonyms.
 | **Sponsor** | The person/people/team on a Sponsorship | payer |
 | **Sponsorship amount** | What each Sponsorship owes — $30 (setting) | fee, price |
 | **Paid** | Organizer has confirmed the Sponsorship's $30 was received | settled |
-| **Rsvp** | A member's Yes/No answer for a BreakfastEvent | signup, poll vote |
-| **Headcount** | Yes RSVPs + walk-in orders without a Yes; visible to everyone | — |
+| **Rsvp** | A member's Yes/No answer for a BreakfastEvent, or a **guest RSVP** the organizer wrote in by name (always Yes) | signup, poll vote |
+| **Headcount** | Yes RSVPs (members + guest RSVPs) + walk-in orders without a Yes; visible to everyone | — |
 | **Ordering enabled** | Whether this Thursday takes orders at all (off for e.g. bagels) | — |
 | **Open / Close ordering** | Organizer's manual switch for accepting orders | ordering window |
 | **Order** | One person's request for a BreakfastEvent; contains OrderLines | ticket |

@@ -223,6 +223,11 @@ async function OrganizerGuide() {
   if (!member.isOrganizer) return null;
   const items = [
     {
+      href: "/",
+      title: "Guests",
+      text: "Visitors coming in who can't use the app? On Home, under Guests coming, type their name and press + Add guest. They count in the headcount and show as (guest) in the In list; × takes them off.",
+    },
+    {
       href: "/admin/events",
       title: "Thursdays",
       text: "The next 8 weeks are created for you. Skip a week (with a reason) or Restore it, switch Ordering enabled off for RSVP-only weeks, and + Add next Thursday to plan further ahead.",

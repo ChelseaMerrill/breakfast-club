@@ -3,6 +3,7 @@ import { Card } from "@/components/bc";
 import type { CurrentMember } from "@/lib/dal";
 import { getThisThursday } from "@/lib/this-thursday";
 import { formatThursday } from "@/lib/thursdays";
+import { GuestRsvps } from "./guest-rsvps";
 import { RsvpButtons } from "./rsvp-buttons";
 
 /** Design: Home → "This Thursday" card (date, headcount, I'm in / Not this week, In/Out). */
@@ -64,11 +65,16 @@ export async function ThisThursdayCard({ member }: { member: CurrentMember }) {
           />
           <p className="text-[13px]">
             <span className="text-muted-foreground">In:</span>{" "}
-            {thursday.yesNames.join(", ") || "Nobody yet"}
+            {[...thursday.yesNames, ...thursday.guests.map((g) => `${g.name} (guest)`)].join(
+              ", ",
+            ) || "Nobody yet"}
             <br />
             <span className="text-muted-foreground">Out:</span>{" "}
             {thursday.noNames.join(", ") || "Nobody yet"}
           </p>
+          {member.isOrganizer && thursday.rsvp.ok && (
+            <GuestRsvps eventId={thursday.id} guests={thursday.guests} />
+          )}
         </>
       )}
     </Card>

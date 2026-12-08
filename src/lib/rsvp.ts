@@ -49,13 +49,44 @@ export function canRsvp(
   return { ok: true };
 }
 
-export type HeadcountOrder = { memberId: string | null; status: OrderStatus };
+export type HeadcountRsvp = { memberId: string | null; guestName: string | null };
+export type HeadcountOrder = {
+  memberId: string | null;
+  guestName?: string | null;
+  status: OrderStatus;
+};
 
-/** Headcount = Yes RSVPs + non-cancelled orders from people without a Yes (walk-ins, guests). */
-export function headcount(yesMemberIds: Iterable<string>, orders: HeadcountOrder[]) {
-  const yes = new Set(yesMemberIds);
-  const walkIns = orders.filter(
-    (o) => o.status !== "CANCELLED" && (o.memberId === null || !yes.has(o.memberId)),
-  ).length;
-  return { yes: yes.size, walkIns, total: yes.size + walkIns };
+/** Guest names match ignoring case and extra spaces ("client – acme " = "Client – Acme"). */
+export function guestKey(name: string) {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * Headcount = Yes RSVPs (members and written-in guests) + non-cancelled orders from people
+ * without a Yes (walk-ins, unexpected guests). A guest order whose name matches a guest RSVP
+ * is that guest arriving, not a walk-in (each guest RSVP absorbs one order).
+ */
+export function headcount(yesRsvps: HeadcountRsvp[], orders: HeadcountOrder[]) {
+  const yesMembers = new Set(yesRsvps.flatMap((r) => (r.memberId ? [r.memberId] : [])));
+  const guestsLeft = new Map<string, number>();
+  for (const r of yesRsvps) {
+    if (r.memberId || !r.guestName) continue;
+    const key = guestKey(r.guestName);
+    guestsLeft.set(key, (guestsLeft.get(key) ?? 0) + 1);
+  }
+  const yes = yesMembers.size + [...guestsLeft.values()].reduce((a, b) => a + b, 0);
+
+  let walkIns = 0;
+  for (const o of orders) {
+    if (o.status === "CANCELLED") continue;
+    if (o.memberId !== null) {
+      if (!yesMembers.has(o.memberId)) walkIns++;
+      continue;
+    }
+    const key = o.guestName ? guestKey(o.guestName) : null;
+    const left = key ? (guestsLeft.get(key) ?? 0) : 0;
+    if (key && left > 0) guestsLeft.set(key, left - 1);
+    else walkIns++;
+  }
+  return { yes, walkIns, total: yes + walkIns };
 }

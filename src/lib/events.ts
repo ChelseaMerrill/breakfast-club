@@ -75,8 +75,8 @@ export async function listUpcomingEvents(now = new Date()) {
             },
           },
         },
-        rsvps: { where: { answer: "YES" }, select: { memberId: true } },
-        orders: { select: { memberId: true, status: true } },
+        rsvps: { where: { answer: "YES" }, select: { memberId: true, guestName: true } },
+        orders: { select: { memberId: true, guestName: true, status: true } },
       },
     }),
     db.appSettings.findUnique({ where: { id: 1 } }),
@@ -86,10 +86,7 @@ export async function listUpcomingEvents(now = new Date()) {
     sponsorshipAmountCents: settings?.sponsorshipAmountCents ?? 3000,
     events: events.map(({ rsvps, orders, ...e }) => ({
       ...e,
-      headcount: headcount(
-        rsvps.map((r) => r.memberId),
-        orders,
-      ).total,
+      headcount: headcount(rsvps, orders).total,
       menuItems: e.menuItems.map((item) => ({
         ...item,
         sponsorships: item.sponsorships.map((s) => ({

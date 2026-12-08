@@ -67,14 +67,14 @@ export async function getKitchen(eventId: string, now = new Date()) {
   const event = await db.breakfastEvent.findUnique({
     where: { id: eventId },
     include: {
-      rsvps: { where: { answer: "YES" }, select: { memberId: true } },
+      rsvps: { where: { answer: "YES" }, select: { memberId: true, guestName: true } },
       orders: { orderBy: { placedAt: "asc" }, include: orderInclude },
       menuItems: { orderBy: { sortOrder: "asc" }, take: 1, select: { name: true } },
     },
   });
   if (!event) return null;
 
-  const yes = new Set(event.rsvps.map((r) => r.memberId));
+  const yes = new Set(event.rsvps.flatMap((r) => (r.memberId ? [r.memberId] : [])));
   const live = event.orders.filter((o) => o.status !== "CANCELLED");
   const cards = live.map((o) => ({
     id: o.id,
@@ -98,7 +98,7 @@ export async function getKitchen(eventId: string, now = new Date()) {
     stillOpenLate: stillOpenLate(event, now),
     columns: BOARD.map((status) => ({ status, cards: cards.filter((c) => c.status === status) })),
     activeOrders: live.filter((o) => o.status !== "PICKED_UP").length,
-    headcount: headcount(yes, event.orders).total,
+    headcount: headcount(event.rsvps, event.orders).total,
     totals: itemTotals(live.filter((o) => o.status !== "PICKED_UP")),
   };
 }
