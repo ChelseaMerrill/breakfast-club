@@ -32,7 +32,8 @@ flowchart LR
 2. **Menu & sponsors on the Schedule** — on each Thursday card the organizer types the **menu item**, sets **sponsors needed** with −/+, and can **add a sponsor by name** (non-member) → *Add*.
 3. **Payments** — all sponsorships (filter: **Unpaid** / **This week** / **All**) with columns Thursday, Item, Sponsor, Amount, **Paid** checkbox, *Remove*; **Collected** and **Outstanding** totals. Footer: "Payment status is visible only to you and the sponsors. It is never posted in Slack."
 4. **Run the kitchen** — **Open ordering** → orders arrive in Placed → tap a card to advance (*← Back* to undo, *Cancel* on Placed) → **+ Walk-in** (member or guest name + item) → **Close ordering**.
-5. **Settings** — sponsorship amount, RSVP deadline, reminder day/time, Slack channel, *Weekly reminders on*, *Send test reminder*, and a live **Slack preview** of the reminder.
+5. **Guest RSVPs** — Home → *This Thursday* → **Guests coming**: type a visitor's name → *+ Add guest* (× to remove). They show in **In:** as "Name (guest)" and count in the headcount.
+6. **Settings** — sponsorship amount, RSVP deadline, reminder day/time, Slack channel, *Weekly reminders on*, *Send test reminder*, and a live **Slack preview** of the reminder.
 
 ## Screens
 | Route | Who | Purpose |

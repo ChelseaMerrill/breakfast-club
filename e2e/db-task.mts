@@ -189,6 +189,13 @@ async function run(): Promise<unknown> {
       });
       return { removed: count };
     }
+    case "clear-guest-rsvps": {
+      const [eventId] = args;
+      const { count } = await db.rsvp.deleteMany({
+        where: { eventId, memberId: null, guestName: { startsWith: "E2E " } },
+      });
+      return { removed: count };
+    }
     case "get-settings": {
       const s = await db.appSettings.findUnique({ where: { id: 1 } });
       return (

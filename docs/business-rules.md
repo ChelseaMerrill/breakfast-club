@@ -54,6 +54,7 @@
 ## RSVP & headcount
 - One Rsvp per member per Thursday; changing overwrites.
 - Members can change their RSVP until **Wednesday 5pm ET**; after that the buttons show **disabled** with "RSVPs closed Wed 5pm". The organizer can change her own RSVP anytime, but not other people's (open-questions #43).
+- **Guest RSVPs** (open-questions #58): the organizer can write in a visitor who can't use the app (e.g. a client) by name on Home → *Guests coming*, anytime before the Thursday is over. Always a Yes; shown in **In:** as "Name (guest)" and counted in the headcount; removable. The same name twice for one Thursday is refused. A guest order with the same name (ignoring case) is that guest arriving, not an extra walk-in.
 
 ## Sign-in & access
 - **Sign in with Slack only** (open-questions #42): **anyone in #108state** can sign in. Membership is checked at sign-in and re-checked every few hours; someone who has left the channel is signed out (their history stays).
